@@ -12,7 +12,7 @@ export function FloatingWhatsApp() {
 
   let positionClass = 'bottom-5';
   if (isHome) {
-    positionClass = 'bottom-20 lg:bottom-24';
+    positionClass = 'bottom-20 lg:bottom-[104px]';
   } else if (isProductPage) {
     positionClass = 'bottom-20 lg:bottom-5';
   }

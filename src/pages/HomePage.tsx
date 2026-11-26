@@ -66,6 +66,7 @@ export function HomePage() {
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [isHeroHovered, setIsHeroHovered] = useState(false);
+  const [isSwitching, setIsSwitching] = useState(false);
   const [failedImages, setFailedImages] = useState<Record<number, boolean>>({});
   const [showSwipeHint, setShowSwipeHint] = useState<boolean>(() => {
     try {
@@ -77,6 +78,8 @@ export function HomePage() {
 
   const lastSwitchTimeRef = useRef<number>(0);
   const touchStartXRef = useRef<number | null>(null);
+  const switchPauseTimerRef = useRef<number | null>(null);
+  const isFirstRenderRef = useRef(true);
 
   const switchToIndex = useCallback(
     (nextIndex: number) => {
@@ -161,6 +164,28 @@ export function HomePage() {
     }, 7000);
     return () => window.clearInterval(timer);
   }, [isHeroHovered, heroProducts.length]);
+
+  useEffect(() => {
+    if (isFirstRenderRef.current) {
+      isFirstRenderRef.current = false;
+      return;
+    }
+    setIsSwitching(true);
+    if (switchPauseTimerRef.current !== null) {
+      window.clearTimeout(switchPauseTimerRef.current);
+    }
+    switchPauseTimerRef.current = window.setTimeout(() => {
+      setIsSwitching(false);
+    }, 1050);
+  }, [activeIndex]);
+
+  useEffect(() => {
+    return () => {
+      if (switchPauseTimerRef.current !== null) {
+        window.clearTimeout(switchPauseTimerRef.current);
+      }
+    };
+  }, []);
 
   const activeProduct = heroProducts[activeIndex] ?? products[0];
   const activeHasRealImage =
@@ -290,61 +315,131 @@ export function HomePage() {
           className={
             compact
               ? 'block max-h-[calc(42dvh-105px)] min-h-[160px] max-w-[66vw] md:max-h-[290px] md:max-w-[310px] w-auto h-auto object-contain select-none'
-              : 'block max-h-[min(575px,calc((80vh-72px)*0.84))] max-w-[35vw] xl:max-w-[475px] 2xl:max-w-[520px] w-auto h-auto object-contain select-none'
+              : 'block max-h-[min(520px,calc((100vh-260px)*0.86))] max-w-[35vw] xl:max-w-[475px] 2xl:max-w-[520px] w-auto h-auto object-contain select-none'
           }
         />
       );
 
+      if (compact) {
+        return (
+          <div className="relative inline-flex items-center justify-center transition-transform duration-300 ease-out group-hover/product:-translate-y-3 max-h-[calc(42dvh-95px)] max-w-[70vw] md:max-h-[300px] md:max-w-[320px]">
+            {webpSrc ? (
+              <picture className="contents">
+                <source srcSet={webpSrc} type="image/webp" />
+                {imgEl}
+              </picture>
+            ) : (
+              imgEl
+            )}
+            {renderCalloutPins(true)}
+          </div>
+        );
+      }
+
       return (
-        <div
-          className={`relative inline-flex items-center justify-center transition-transform duration-300 ease-out group-hover/product:-translate-y-3 ${
-            compact
-              ? 'max-h-[calc(42dvh-95px)] max-w-[70vw] md:max-h-[300px] md:max-w-[320px]'
-              : 'max-h-full max-w-full'
-          }`}
-        >
-          {webpSrc ? (
-            <picture className="contents">
-              <source srcSet={webpSrc} type="image/webp" />
-              {imgEl}
-            </picture>
-          ) : (
-            imgEl
-          )}
-          {renderCalloutPins(compact)}
+        <div className="inline-flex max-h-full max-w-full flex-col items-center">
+          <motion.div
+            animate={isSwitching ? { y: 0 } : { y: [0, -6, 0] }}
+            transition={
+              isSwitching
+                ? { duration: 0.2, ease: 'easeOut' }
+                : { duration: 4, repeat: Infinity, ease: 'easeInOut' }
+            }
+            className="relative inline-flex max-h-full max-w-full items-center justify-center"
+          >
+            <div className="relative inline-flex items-center justify-center transition-transform duration-300 ease-out group-hover/product:-translate-y-2">
+              {webpSrc ? (
+                <picture className="contents">
+                  <source srcSet={webpSrc} type="image/webp" />
+                  {imgEl}
+                </picture>
+              ) : (
+                imgEl
+              )}
+              {renderCalloutPins(false)}
+            </div>
+          </motion.div>
+
+          {/* Centered soft blurred oval floor shadow (~70% of product width, shrinks subtly as product floats up) */}
+          <motion.div
+            aria-hidden="true"
+            animate={
+              isSwitching
+                ? { scaleX: 1, scaleY: 1, opacity: 1 }
+                : { scaleX: [1, 0.86, 1], scaleY: [1, 0.82, 1], opacity: [1, 0.72, 1] }
+            }
+            transition={
+              isSwitching
+                ? { duration: 0.2, ease: 'easeOut' }
+                : { duration: 4, repeat: Infinity, ease: 'easeInOut' }
+            }
+            className="mx-auto mt-3 h-6 w-[70%] rounded-full bg-black/25 blur-[26px] transition-transform duration-300 ease-out group-hover/product:scale-90"
+          />
+        </div>
+      );
+    }
+
+    if (compact) {
+      return (
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-black/10 bg-white text-center shadow-lg transition-transform duration-300 ease-out group-hover/product:-translate-y-3 h-[190px] w-[190px] md:h-[250px] md:w-[250px] p-5">
+          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-offwhite border border-black/10">
+            <Zap className="h-7 w-7 text-black fill-black" aria-hidden="true" />
+          </div>
+          <p className="mt-3 font-heading text-sm sm:text-base font-bold text-black leading-snug">
+            {activeProduct.name}
+          </p>
         </div>
       );
     }
 
     return (
-      <div
-        className={`flex flex-col items-center justify-center rounded-2xl border border-black/10 bg-white text-center shadow-lg transition-transform duration-300 ease-out group-hover/product:-translate-y-3 ${
-          compact
-            ? 'h-[190px] w-[190px] md:h-[250px] md:w-[250px] p-5'
-            : 'h-[290px] w-[290px] xl:h-[330px] xl:w-[330px] p-7'
-        }`}
-      >
-        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-offwhite border border-black/10">
-          <Zap className="h-7 w-7 text-black fill-black" aria-hidden="true" />
-        </div>
-        <p className="mt-3 font-heading text-sm sm:text-base font-bold text-black leading-snug">
-          {activeProduct.name}
-        </p>
+      <div className="inline-flex flex-col items-center">
+        <motion.div
+          animate={isSwitching ? { y: 0 } : { y: [0, -6, 0] }}
+          transition={
+            isSwitching
+              ? { duration: 0.2, ease: 'easeOut' }
+              : { duration: 4, repeat: Infinity, ease: 'easeInOut' }
+          }
+          className="flex flex-col items-center justify-center rounded-2xl border border-black/10 bg-white text-center shadow-lg transition-transform duration-300 ease-out group-hover/product:-translate-y-2 h-[290px] w-[290px] xl:h-[330px] xl:w-[330px] p-7"
+        >
+          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-offwhite border border-black/10">
+            <Zap className="h-7 w-7 text-black fill-black" aria-hidden="true" />
+          </div>
+          <p className="mt-3 font-heading text-sm sm:text-base font-bold text-black leading-snug">
+            {activeProduct.name}
+          </p>
+        </motion.div>
+
+        <motion.div
+          aria-hidden="true"
+          animate={
+            isSwitching
+              ? { scaleX: 1, scaleY: 1, opacity: 1 }
+              : { scaleX: [1, 0.86, 1], scaleY: [1, 0.82, 1], opacity: [1, 0.72, 1] }
+          }
+          transition={
+            isSwitching
+              ? { duration: 0.2, ease: 'easeOut' }
+              : { duration: 4, repeat: Infinity, ease: 'easeInOut' }
+          }
+          className="mx-auto mt-3 h-6 w-[70%] rounded-full bg-black/25 blur-[26px] transition-transform duration-300 ease-out group-hover/product:scale-90"
+        />
       </div>
     );
   };
 
   return (
     <div>
-      {/* 1. Split Hero (~80vh desktop, white left 58% / yellow right 42%, product centered on split line) */}
+      {/* 1. Split Hero (fits viewport calc(100vh - 72px) min 640px on desktop, white left 58% / yellow right 42%) */}
       <section
         aria-label="Featured product showcase"
         onMouseEnter={() => setIsHeroHovered(true)}
         onMouseLeave={() => setIsHeroHovered(false)}
-        className="relative bg-white text-black border-b border-black/10"
+        className="relative bg-white text-black border-b border-black/10 lg:flex lg:flex-col lg:min-h-[max(640px,calc(100vh-72px))]"
       >
         {/* Main Hero Split Stage */}
-        <div className="relative lg:h-[calc(80vh-72px)] lg:min-h-[540px] lg:max-h-[700px] flex flex-col lg:block overflow-x-clip">
+        <div className="relative flex flex-col lg:flex-1 lg:min-h-[540px] overflow-x-clip">
           {/* Desktop 58% / 42% Background Split */}
           <div
             aria-hidden="true"
@@ -622,7 +717,7 @@ export function HomePage() {
             onMouseEnter={handleProductImageMouseEnter}
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
-            className="hidden lg:flex group/product absolute left-[58%] top-1/2 z-20 h-[90%] w-[40vw] max-w-[540px] -translate-x-1/2 -translate-y-1/2 items-center justify-center cursor-pointer"
+            className="hidden lg:flex group/product absolute left-[58%] top-4 bottom-16 z-20 w-[40vw] max-w-[540px] -translate-x-1/2 items-center justify-center cursor-pointer"
           >
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
@@ -634,35 +729,28 @@ export function HomePage() {
                 className="relative flex h-full w-full flex-col items-center justify-center"
               >
                 {renderHeroProductVisual(false)}
-
-                {/* Soft blurred oval floor shadow (~25% opacity, 30px blur; shrinks on hover) */}
-                <div
-                  aria-hidden="true"
-                  className="mx-auto mt-2 h-7 w-60 rounded-full bg-black/25 blur-[30px] transition-all duration-300 ease-out group-hover/product:scale-75 group-hover/product:opacity-70"
-                />
               </motion.div>
             </AnimatePresence>
           </div>
 
-          {/* Small Prev/Next Arrows on left & right edges of yellow panel on hover */}
-          <div className="hidden lg:block absolute inset-y-0 left-[58%] right-0 z-30 pointer-events-none">
+          {/* Prev/Next Arrows & Counter grouped at bottom of yellow panel */}
+          <div className="hidden lg:flex absolute bottom-3.5 left-[58%] right-0 z-30 items-center justify-center gap-3 pointer-events-none">
             <button
               type="button"
               onClick={handlePrev}
               aria-label="Previous featured product"
-              className={`pointer-events-auto absolute left-3 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full border border-black/20 bg-white/90 text-black shadow-xs transition-opacity duration-200 hover:bg-white cursor-pointer ${
-                isHeroHovered ? 'opacity-100' : 'opacity-0'
-              }`}
+              className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-full border border-black/20 bg-white/90 text-black shadow-xs transition-colors hover:bg-white cursor-pointer"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
+            <span className="min-w-[36px] text-center font-heading text-xs font-bold tracking-wider text-black/85 tabular-nums select-none">
+              {activeIndex + 1} / {heroProducts.length}
+            </span>
             <button
               type="button"
               onClick={handleNext}
               aria-label="Next featured product"
-              className={`pointer-events-auto absolute right-3 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full border border-black/20 bg-white/90 text-black shadow-xs transition-opacity duration-200 hover:bg-white cursor-pointer ${
-                isHeroHovered ? 'opacity-100' : 'opacity-0'
-              }`}
+              className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-full border border-black/20 bg-white/90 text-black shadow-xs transition-colors hover:bg-white cursor-pointer"
             >
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
