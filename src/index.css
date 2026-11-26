@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+:root {
+  --yellow: #FFD60A;
+  --yellow-hover: #FFE44D;
+  --yellow-pressed: #F2C200;
+  --yellow-soft: #FFF6CC;
+  --black: #0A0A0A;
+  --charcoal: #141414;
+  --grey: #555555;
+  --white: #FFFFFF;
+  --offwhite: #F7F7F5;
+}
+
+@theme {
+  --font-heading: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  --color-yellow: #FFD60A;
+  --color-yellow-hover: #FFE44D;
+  --color-yellow-pressed: #F2C200;
+  --color-yellow-soft: #FFF6CC;
+  --color-black: #0A0A0A;
+  --color-charcoal: #141414;
+  --color-grey: #555555;
+  --color-white: #FFFFFF;
+  --color-offwhite: #F7F7F5;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-body);
+    font-size: 16px;
+    background-color: var(--white);
+    color: var(--black);
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    text-wrap: balance;
+  }
+
+  button, a, input, textarea, select {
+    outline-color: var(--yellow);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 420" fill="none">
+  <!-- Soft drop shadow ellipse underneath -->
+  <ellipse cx="240" cy="378" rx="135" ry="18" fill="#0A0A0A" fill-opacity="0.22" />
+
+  <!-- Minimal transparent-background product silhouette -->
+  <rect x="130" y="74" width="220" height="220" rx="28" stroke="#0A0A0A" stroke-width="4" stroke-dasharray="10 8" fill="#0A0A0A" fill-opacity="0.06" />
+  <circle cx="240" cy="184" r="64" fill="#0A0A0A" />
+  <path d="M250 138L213 190H237L229 230L268 176H244L250 138Z" fill="#FFD60A" />
+  <path d="M180 318H300" stroke="#0A0A0A" stroke-width="3" stroke-linecap="round" stroke-opacity="0.45" />
+  <text x="240" y="346" text-anchor="middle" fill="#0A0A0A" fill-opacity="0.65" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" letter-spacing="2">PRODUCT PHOTO</text>
+</svg>

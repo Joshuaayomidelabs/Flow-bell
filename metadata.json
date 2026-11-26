@@ -1,0 +1,6 @@
+{
+  "name": "Flowbell – Licensed Electric Solutions",
+  "description": "Powering Homes, Securing Properties, Inspiring Innovation! Lagos, Nigeria electrical, lighting, security cameras, and solar & power products store.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
