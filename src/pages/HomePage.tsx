@@ -53,7 +53,7 @@ function isRealProductImage(imagePath?: string): boolean {
 }
 
 export function HomePage() {
-  const { addToCart } = useCart();
+  const { addToCart, cartCount, openCart } = useCart();
 
   const heroProducts = useMemo(() => {
     const featured = products.filter((p) => p.featured);
@@ -67,6 +67,13 @@ export function HomePage() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isHeroHovered, setIsHeroHovered] = useState(false);
   const [failedImages, setFailedImages] = useState<Record<number, boolean>>({});
+  const [showSwipeHint, setShowSwipeHint] = useState<boolean>(() => {
+    try {
+      return !window.localStorage.getItem('flowbell_swipe_hint_seen');
+    } catch {
+      return false;
+    }
+  });
 
   const lastSwitchTimeRef = useRef<number>(0);
   const touchStartXRef = useRef<number | null>(null);
@@ -134,6 +141,19 @@ export function HomePage() {
   };
 
   useEffect(() => {
+    if (!showSwipeHint) return;
+    const timer = window.setTimeout(() => {
+      setShowSwipeHint(false);
+      try {
+        window.localStorage.setItem('flowbell_swipe_hint_seen', '1');
+      } catch {
+        // Ignore storage errors
+      }
+    }, 3000);
+    return () => window.clearTimeout(timer);
+  }, [showSwipeHint]);
+
+  useEffect(() => {
     if (isHeroHovered || heroProducts.length <= 1) return;
     const timer = window.setInterval(() => {
       lastSwitchTimeRef.current = Date.now();
@@ -188,9 +208,9 @@ export function HomePage() {
           {isLeftSide ? (
             <>
               <svg
-                width={compact ? 30 : 52}
-                height={compact ? 26 : 42}
-                viewBox={compact ? '0 0 30 26' : '0 0 52 42'}
+                width={compact ? 22 : 52}
+                height={compact ? 16 : 42}
+                viewBox={compact ? '0 0 22 16' : '0 0 52 42'}
                 fill="none"
                 aria-hidden="true"
                 className="absolute right-0 bottom-0 text-black/80"
@@ -198,17 +218,17 @@ export function HomePage() {
                 <line
                   x1="1"
                   y1="1"
-                  x2={compact ? 29 : 51}
-                  y2={compact ? 25 : 41}
+                  x2={compact ? 21 : 51}
+                  y2={compact ? 15 : 41}
                   stroke="currentColor"
                   strokeWidth="1.2"
                 />
               </svg>
               <span
-                className={`absolute rounded border border-black/25 bg-white font-medium text-black shadow-xs whitespace-nowrap ${
+                className={`absolute rounded border border-black/25 bg-white text-xs font-medium text-black shadow-xs whitespace-nowrap ${
                   compact
-                    ? 'right-[28px] bottom-[24px] px-2 py-0.5 text-[10px]'
-                    : 'right-[50px] bottom-[40px] px-3 py-1.5 text-xs'
+                    ? 'right-[20px] bottom-[15px] px-2 py-0.5'
+                    : 'right-[50px] bottom-[40px] px-3 py-1.5'
                 }`}
               >
                 {callout.label}
@@ -217,9 +237,9 @@ export function HomePage() {
           ) : (
             <>
               <svg
-                width={compact ? 18 : 52}
-                height={compact ? 28 : 42}
-                viewBox={compact ? '0 0 18 28' : '0 0 52 42'}
+                width={compact ? 16 : 52}
+                height={compact ? 20 : 42}
+                viewBox={compact ? '0 0 16 20' : '0 0 52 42'}
                 fill="none"
                 aria-hidden="true"
                 className="absolute left-0 top-0 text-black/80"
@@ -227,17 +247,19 @@ export function HomePage() {
                 <line
                   x1="1"
                   y1="1"
-                  x2={compact ? 17 : 51}
-                  y2={compact ? 27 : 41}
+                  x2={compact ? 15 : 51}
+                  y2={compact ? 19 : 41}
                   stroke="currentColor"
                   strokeWidth="1.2"
                 />
               </svg>
               <span
-                className={`absolute rounded border border-black/25 bg-white font-medium text-black shadow-xs whitespace-nowrap ${
+                className={`absolute rounded border border-black/25 bg-white text-xs font-medium text-black shadow-xs whitespace-nowrap ${
                   compact
-                    ? 'right-[-10px] top-[26px] px-2 py-0.5 text-[10px]'
-                    : 'left-[50px] top-[40px] px-3 py-1.5 text-xs'
+                    ? `left-[14px] top-[18px] px-2 py-0.5 ${
+                        callout.x > 70 ? '-translate-x-[72%]' : '-translate-x-[28%]'
+                      }`
+                    : 'left-[50px] top-[40px] px-3 py-1.5'
                 }`}
               >
                 {callout.label}
@@ -267,7 +289,7 @@ export function HomePage() {
           }
           className={
             compact
-              ? 'block max-h-[245px] sm:max-h-[290px] max-w-[260px] sm:max-w-[310px] w-auto h-auto object-contain select-none'
+              ? 'block max-h-[calc(42dvh-105px)] min-h-[160px] max-w-[66vw] md:max-h-[290px] md:max-w-[310px] w-auto h-auto object-contain select-none'
               : 'block max-h-[min(575px,calc((80vh-72px)*0.84))] max-w-[35vw] xl:max-w-[475px] 2xl:max-w-[520px] w-auto h-auto object-contain select-none'
           }
         />
@@ -276,7 +298,9 @@ export function HomePage() {
       return (
         <div
           className={`relative inline-flex items-center justify-center transition-transform duration-300 ease-out group-hover/product:-translate-y-3 ${
-            compact ? 'max-h-[260px] sm:max-h-[300px] max-w-[270px] sm:max-w-[320px]' : 'max-h-full max-w-full'
+            compact
+              ? 'max-h-[calc(42dvh-95px)] max-w-[70vw] md:max-h-[300px] md:max-w-[320px]'
+              : 'max-h-full max-w-full'
           }`}
         >
           {webpSrc ? (
@@ -296,14 +320,14 @@ export function HomePage() {
       <div
         className={`flex flex-col items-center justify-center rounded-2xl border border-black/10 bg-white text-center shadow-lg transition-transform duration-300 ease-out group-hover/product:-translate-y-3 ${
           compact
-            ? 'h-[220px] w-[220px] sm:h-[250px] sm:w-[250px] p-5'
+            ? 'h-[190px] w-[190px] md:h-[250px] md:w-[250px] p-5'
             : 'h-[290px] w-[290px] xl:h-[330px] xl:w-[330px] p-7'
         }`}
       >
-        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-offwhite border border-black/10">
-          <Zap className="h-8 w-8 text-black fill-black" aria-hidden="true" />
+        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-offwhite border border-black/10">
+          <Zap className="h-7 w-7 text-black fill-black" aria-hidden="true" />
         </div>
-        <p className="mt-4 font-heading text-sm sm:text-base font-bold text-black leading-snug">
+        <p className="mt-3 font-heading text-sm sm:text-base font-bold text-black leading-snug">
           {activeProduct.name}
         </p>
       </div>
@@ -311,7 +335,7 @@ export function HomePage() {
   };
 
   return (
-    <div className="pb-16 lg:pb-0">
+    <div>
       {/* 1. Split Hero (~80vh desktop, white left 58% / yellow right 42%, product centered on split line) */}
       <section
         aria-label="Featured product showcase"
@@ -348,11 +372,11 @@ export function HomePage() {
             </div>
           </div>
 
-          {/* Mobile Top Yellow Product Panel */}
+          {/* Mobile Top Yellow Product Panel (~42% viewport height on <768px) */}
           <div
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
-            className="relative flex lg:hidden min-h-[320px] sm:min-h-[360px] items-center justify-center bg-yellow px-4 py-8 overflow-hidden"
+            className="relative flex lg:hidden h-[42dvh] min-h-[290px] max-h-[375px] md:h-auto md:min-h-[360px] md:max-h-none items-center justify-center bg-yellow px-4 pt-3 pb-13 md:py-8 overflow-hidden"
           >
             <div
               aria-hidden="true"
@@ -374,6 +398,22 @@ export function HomePage() {
               />
             </svg>
 
+            {/* First-visit "Swipe" hint (fades out after 3s) */}
+            <AnimatePresence>
+              {showSwipeHint && (
+                <motion.span
+                  initial={{ opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.35 }}
+                  className="md:hidden pointer-events-none absolute top-2.5 right-3 z-30 inline-flex items-center gap-1 rounded-full bg-black/80 px-2.5 py-1 text-xs font-medium text-white shadow-xs"
+                >
+                  <span>Swipe</span>
+                  <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                </motion.span>
+              )}
+            </AnimatePresence>
+
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={`mobile-img-${activeProduct.id}`}
@@ -381,20 +421,81 @@ export function HomePage() {
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -42 }}
                 transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                className="group/product relative z-10 flex w-full max-w-[340px] flex-col items-center justify-center py-4"
+                className="group/product relative z-10 flex w-full max-w-[340px] flex-col items-center justify-center"
               >
                 {renderHeroProductVisual(true)}
 
                 <div
                   aria-hidden="true"
-                  className="mx-auto mt-2 h-5 w-44 rounded-full bg-black/25 blur-[26px] transition-all duration-300 ease-out group-hover/product:scale-75 group-hover/product:opacity-70"
+                  className="mx-auto mt-1 h-4 w-40 rounded-full bg-black/25 blur-[22px] transition-all duration-300 ease-out group-hover/product:scale-75 group-hover/product:opacity-70"
                 />
               </motion.div>
             </AnimatePresence>
+
+            {/* Overlaid Mobile Product Thumbnail Switcher at bottom center */}
+            <div
+              className="md:hidden absolute bottom-1.5 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5"
+              role="tablist"
+              aria-label="Featured products"
+            >
+              {heroProducts.map((item, idx) => {
+                const isSelected = idx === activeIndex;
+                const thumbHasRealImg =
+                  isRealProductImage(item.image) && !failedImages[item.id];
+                const thumbWebp = getWebpVariant(item.image);
+
+                return (
+                  <button
+                    key={`mobile-thumb-${item.id}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    aria-label={`Show ${item.name}`}
+                    onClick={() => switchToIndex(idx)}
+                    className="flex h-11 w-11 items-center justify-center cursor-pointer"
+                  >
+                    <span
+                      className={`flex h-8 w-8 items-center justify-center overflow-hidden rounded-full transition-all ${
+                        isSelected
+                          ? 'bg-white ring-2 ring-black ring-offset-2 ring-offset-yellow shadow-xs'
+                          : 'bg-white/75 border border-black/20'
+                      }`}
+                    >
+                      {thumbHasRealImg ? (
+                        thumbWebp ? (
+                          <picture className="contents">
+                            <source srcSet={thumbWebp} type="image/webp" />
+                            <img
+                              src={item.image}
+                              alt={item.name}
+                              width={32}
+                              height={32}
+                              loading="lazy"
+                              className="h-full w-full object-contain p-1"
+                            />
+                          </picture>
+                        ) : (
+                          <img
+                            src={item.image}
+                            alt={item.name}
+                            width={32}
+                            height={32}
+                            loading="lazy"
+                            className="h-full w-full object-contain p-1"
+                          />
+                        )
+                      ) : (
+                        <Zap className="h-3.5 w-3.5 text-black fill-black" aria-hidden="true" />
+                      )}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* Foreground Left Copy Column */}
-          <div className="relative z-10 mx-auto flex h-full w-full max-w-7xl flex-1 items-center px-5 py-9 sm:px-8 lg:px-10">
+          <div className="relative z-10 mx-auto flex h-full w-full max-w-7xl flex-1 items-center px-4 py-4 sm:px-8 md:py-9 lg:px-10">
             <div className="w-full lg:w-[35%] xl:w-[36%] lg:max-w-[430px]">
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
@@ -404,28 +505,28 @@ export function HomePage() {
                   exit={{ opacity: 0, x: -32 }}
                   transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
                 >
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-grey">
+                  <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.16em] text-grey">
                     {siteConfig.brandName} · {activeProduct.category}
                   </p>
 
-                  <h1 className="mt-3 font-heading text-[32px] font-extrabold leading-[1.06] tracking-tight text-black sm:text-[40px] lg:text-[54px] xl:text-[64px] 2xl:text-[70px] line-clamp-2">
+                  <h1 className="mt-1.5 md:mt-3 font-heading text-[28px] font-extrabold leading-[1.08] tracking-tight text-black sm:text-[36px] md:text-[40px] lg:text-[54px] xl:text-[64px] 2xl:text-[70px] line-clamp-2">
                     {activeProduct.name}
                   </h1>
 
-                  <p className="mt-4 max-w-md text-base leading-relaxed text-grey line-clamp-3">
+                  <p className="mt-2 md:mt-4 max-w-md text-sm sm:text-base leading-snug md:leading-relaxed text-grey line-clamp-2 md:line-clamp-3">
                     {activeProduct.description}
                   </p>
 
-                  <p className="mt-4 font-heading text-2xl font-bold text-black tabular-nums">
+                  <p className="mt-2.5 md:mt-4 font-heading text-xl md:text-2xl font-bold text-black tabular-nums">
                     {formatNaira(activeProduct.price)}
                   </p>
 
-                  <div className="mt-6 flex flex-wrap items-center gap-3.5">
+                  <div className="mt-3.5 md:mt-6 flex flex-nowrap md:flex-wrap items-center gap-2.5 md:gap-3.5">
                     {activeProduct.price !== null ? (
                       <button
                         type="button"
                         onClick={() => addToCart(activeProduct, 1)}
-                        className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg bg-black px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-charcoal cursor-pointer whitespace-nowrap"
+                        className="flex-1 md:flex-none inline-flex min-h-[46px] md:min-h-[48px] items-center justify-center gap-2 rounded-lg bg-black px-4 md:px-6 py-2.5 md:py-3 text-sm font-bold text-white transition-colors hover:bg-charcoal cursor-pointer whitespace-nowrap"
                       >
                         <ShoppingBag className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
                         <span>Add to Cart</span>
@@ -435,7 +536,7 @@ export function HomePage() {
                         href={activeWhatsAppUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg bg-black px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-charcoal whitespace-nowrap"
+                        className="flex-1 md:flex-none inline-flex min-h-[46px] md:min-h-[48px] items-center justify-center gap-2 rounded-lg bg-black px-4 md:px-6 py-2.5 md:py-3 text-sm font-bold text-white transition-colors hover:bg-charcoal whitespace-nowrap"
                       >
                         <MessageCircle className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
                         <span>Ask on WhatsApp</span>
@@ -444,7 +545,7 @@ export function HomePage() {
 
                     <Link
                       to={`/product/${activeProduct.id}`}
-                      className="inline-flex min-h-[48px] items-center justify-center rounded-lg border border-black bg-white px-6 py-3 text-sm font-semibold text-black transition-colors hover:bg-offwhite whitespace-nowrap"
+                      className="flex-1 md:flex-none inline-flex min-h-[46px] md:min-h-[48px] items-center justify-center rounded-lg border border-black bg-white px-4 md:px-6 py-2.5 md:py-3 text-sm font-semibold text-black transition-colors hover:bg-offwhite whitespace-nowrap"
                     >
                       Learn More
                     </Link>
@@ -452,9 +553,9 @@ export function HomePage() {
                 </motion.div>
               </AnimatePresence>
 
-              {/* Circular Product Thumbnail Switcher */}
+              {/* Circular Product Thumbnail Switcher (Desktop & Tablet >= 768px) */}
               <div
-                className="mt-8 flex items-center gap-3.5"
+                className="hidden md:flex mt-8 items-center gap-3.5"
                 role="tablist"
                 aria-label="Featured products"
               >
@@ -620,15 +721,10 @@ export function HomePage() {
         </div>
       </nav>
 
-      {/* Fixed Mobile Bottom "Order on WhatsApp" Bar */}
-      <div className="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-black/15 bg-yellow-pressed text-black px-4 py-2 shadow-lg">
-        <a
-          href={activeWhatsAppUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex min-h-[44px] items-center justify-between gap-3"
-        >
-          <div className="min-w-0">
+      {/* Fixed Mobile Bottom Bar (56px tall + safe-area padding, product & price left, Cart + Order on WhatsApp right) */}
+      <div className="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-black/15 bg-yellow-pressed text-black px-3 sm:px-4 pb-[env(safe-area-inset-bottom)] shadow-lg">
+        <div className="flex h-[56px] items-center justify-between gap-2.5">
+          <div className="min-w-0 flex-1">
             <p className="font-heading text-xs font-bold text-black truncate">
               {activeProduct.name}
             </p>
@@ -636,11 +732,31 @@ export function HomePage() {
               {formatNaira(activeProduct.price)}
             </p>
           </div>
-          <span className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg bg-black px-4 py-2 text-xs font-bold text-white whitespace-nowrap">
-            <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Order on WhatsApp</span>
-          </span>
-        </a>
+
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={openCart}
+              aria-label={`Open shopping cart with ${cartCount} items`}
+              className="relative flex h-11 min-w-[44px] items-center justify-center gap-1 rounded-lg border border-black/15 bg-white px-2 text-black hover:bg-offwhite cursor-pointer"
+            >
+              <ShoppingBag className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
+              <span className="inline-flex min-w-[18px] items-center justify-center rounded-full bg-yellow px-1 py-0.5 text-[11px] font-bold text-black tabular-nums">
+                {cartCount}
+              </span>
+            </button>
+
+            <a
+              href={activeWhatsAppUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-11 items-center gap-1.5 rounded-lg bg-black px-3 sm:px-4 text-xs font-bold text-white hover:bg-charcoal whitespace-nowrap"
+            >
+              <MessageCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Order on WhatsApp</span>
+            </a>
+          </div>
+        </div>
       </div>
 
       {/* 2. Large Image-Based Category Gallery on Off-White */}

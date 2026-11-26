@@ -249,8 +249,8 @@ export function ProductDetailPage() {
       </div>
 
       {/* Sticky Bottom Action Bar on Mobile */}
-      <div className="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-black/15 bg-white px-4 py-2.5 shadow-lg">
-        <div className="flex items-center gap-2.5">
+      <div className="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-black/15 bg-white px-4 pb-[env(safe-area-inset-bottom)] shadow-lg">
+        <div className="flex h-[56px] items-center gap-2.5">
           {isPriced && (
             <button
               type="button"

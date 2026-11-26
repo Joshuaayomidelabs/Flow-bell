@@ -18,7 +18,7 @@ export function Footer() {
   return (
     <footer
       className={`border-t border-white/15 bg-black text-white ${
-        hasStickyBottomBar ? 'pb-20 lg:pb-0' : ''
+        hasStickyBottomBar ? 'pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0' : ''
       }`}
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 py-12 md:py-14">

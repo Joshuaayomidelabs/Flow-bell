@@ -23,7 +23,7 @@ export function FloatingWhatsApp() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with Flowbell on WhatsApp"
-      className={`fixed right-4 sm:right-5 z-30 flex h-12 w-12 items-center justify-center rounded-full bg-yellow text-black shadow-lg border border-black/15 transition-colors hover:bg-yellow-hover active:bg-yellow-pressed ${positionClass}`}
+      className={`hidden md:flex fixed right-4 sm:right-5 z-30 h-12 w-12 items-center justify-center rounded-full bg-yellow text-black shadow-lg border border-black/15 transition-colors hover:bg-yellow-hover active:bg-yellow-pressed ${positionClass}`}
     >
       {/* Official WhatsApp logo icon */}
       <svg
