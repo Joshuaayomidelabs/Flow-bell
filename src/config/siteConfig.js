@@ -17,13 +17,9 @@ export const siteConfig = {
   directionsUrl:
     'https://www.google.com/maps/search/?api=1&query=No+2+Progress+Road+Oja+Oba+Abule+Egba+Lagos',
   email: '', // Leave empty to hide email across the site until confirmed
-  openingHours: 'Mon–Sat, 9AM–6PM', // PLACEHOLDER – confirm
-  delivery: 'Lagos-wide delivery', // PLACEHOLDER – confirm
 
-  // Bottom bar fact blocks on the homepage hero
+  // Store fact entries (phone and WhatsApp)
   heroFacts: [
-    { value: 'Lagos-wide delivery', label: 'Delivery' }, // PLACEHOLDER – confirm
-    { value: 'Mon–Sat, 9AM–6PM', label: 'Opening hours' }, // PLACEHOLDER – confirm
     { value: '+234 701 898 5534', label: 'Phone' },
     { value: 'Direct orders', label: 'WhatsApp' },
   ],

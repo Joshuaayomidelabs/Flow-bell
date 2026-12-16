@@ -11,8 +11,6 @@ export declare const siteConfig: {
   address: string;
   directionsUrl: string;
   email: string;
-  openingHours: string;
-  delivery: string;
   heroFacts: Array<{ value: string; label: string }>;
   socials: {
     instagram: string;

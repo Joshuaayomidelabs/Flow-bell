@@ -147,20 +147,6 @@ export function ContactPage() {
                 </div>
               )}
 
-              <div className="py-5 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1">
-                <dt className="text-xs font-bold uppercase tracking-wider text-black/65">
-                  Opening Hours
-                </dt>
-                <dd className="text-sm font-medium text-black">{siteConfig.openingHours}</dd>
-              </div>
-
-              <div className="py-5 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1">
-                <dt className="text-xs font-bold uppercase tracking-wider text-black/65">
-                  Delivery
-                </dt>
-                <dd className="text-sm font-medium text-black">{siteConfig.delivery}</dd>
-              </div>
-
               {(hasInstagram || hasTikTok) && (
                 <div className="py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                   <dt className="text-xs font-bold uppercase tracking-wider text-black/65">

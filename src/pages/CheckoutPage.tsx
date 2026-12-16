@@ -13,6 +13,8 @@ import { useCart } from '../context/CartContext';
 import {
   buildCheckoutOrderMessage,
   buildWhatsAppUrl,
+  formatCartItemSubtotal,
+  formatCartTotal,
   formatNaira,
 } from '../utils/format';
 
@@ -294,7 +296,9 @@ export function CheckoutPage() {
                         {product.name}
                       </p>
                       <p className="text-xs text-black/65 tabular-nums">
-                        {formatNaira(product.price)} each
+                        {product.price !== null && Number.isFinite(product.price)
+                          ? `${formatNaira(product.price)} each`
+                          : 'Price: to be confirmed'}
                       </p>
                     </div>
 
@@ -323,7 +327,7 @@ export function CheckoutPage() {
 
                       <div className="flex items-center gap-1.5">
                         <span className="min-w-[82px] rounded bg-black px-2.5 py-1 text-right text-xs font-bold text-yellow tabular-nums">
-                          {formatNaira((product.price ?? 0) * quantity)}
+                          {formatCartItemSubtotal(product.price, quantity)}
                         </span>
 
                         <button
@@ -350,7 +354,7 @@ export function CheckoutPage() {
                     Items Total
                   </span>
                   <span className="rounded-md bg-black px-3 py-1 font-heading text-xl font-extrabold text-yellow tabular-nums">
-                    {formatNaira(cartTotal)}
+                    {formatCartTotal(items, cartTotal)}
                   </span>
                 </div>
               </div>

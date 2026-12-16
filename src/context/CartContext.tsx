@@ -31,8 +31,10 @@ function loadInitialCart(): CartItem[] {
         typeof entry === 'object' &&
         entry.product &&
         typeof entry.product.id === 'number' &&
-        typeof entry.product.price === 'number' &&
+        (entry.product.price === null ||
+          (typeof entry.product.price === 'number' && Number.isFinite(entry.product.price))) &&
         typeof entry.quantity === 'number' &&
+        Number.isFinite(entry.quantity) &&
         entry.quantity > 0,
     );
   } catch {
@@ -104,10 +106,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const cartTotal = useMemo(
     () =>
-      items.reduce(
-        (sum, item) => sum + (item.product.price ?? 0) * item.quantity,
-        0,
-      ),
+      items.reduce((sum, item) => {
+        const price = item.product.price;
+        if (typeof price !== 'number' || !Number.isFinite(price)) return sum;
+        return sum + price * item.quantity;
+      }, 0),
     [items],
   );
 

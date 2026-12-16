@@ -37,7 +37,7 @@ npm run preview
 
 ## Customising Store Content & Assets
 
-- **Business Details & Hero Facts**: Edit `src/config/siteConfig.js` (`phone1`, `phone2`, `whatsappNumber`, `address`, `directionsUrl`, `email`, `openingHours`, `delivery`, `heroFacts`, `socials.instagram`, `socials.tiktok`). Empty email or social links are hidden automatically.
+- **Business Details & Store Info**: Edit `src/config/siteConfig.js` (`phone1`, `phone2`, `whatsappNumber`, `address`, `directionsUrl`, `email`, `socials.instagram`, `socials.tiktok`). Empty email or social links are hidden automatically.
 - **Logo & Favicon**: Stored in `/public/logo.jpeg` and referenced in `src/config/siteConfig.js` and `index.html`.
 - **Product & Category Images**: Stored in `/public/products/` (`.webp` with `.png` fallback) and `/public/categories/`. Update `image` paths and `callouts` (`[{ label, x, y }]`) in `src/data/products.js`.
 

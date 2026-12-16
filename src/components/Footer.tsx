@@ -132,14 +132,6 @@ export function Footer() {
                 <dt className="sr-only">Address</dt>
                 <dd className="text-white/80 leading-relaxed">{siteConfig.address}</dd>
               </div>
-              <div>
-                <dt className="sr-only">Delivery</dt>
-                <dd className="text-white/70">Delivery: {siteConfig.delivery}</dd>
-              </div>
-              <div>
-                <dt className="sr-only">Opening Hours</dt>
-                <dd className="text-white/70">{siteConfig.openingHours}</dd>
-              </div>
             </dl>
 
             {(hasInstagram || hasTikTok) && (

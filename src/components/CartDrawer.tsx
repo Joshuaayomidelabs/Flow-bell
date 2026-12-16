@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import { useCart } from '../context/CartContext';
-import { formatNaira } from '../utils/format';
+import { formatCartItemSubtotal, formatCartTotal } from '../utils/format';
 import { ProductImage } from './ProductImage';
 
 export function CartDrawer() {
@@ -81,7 +81,7 @@ export function CartDrawer() {
           ) : (
             <ul className="divide-y divide-white/10">
               {items.map(({ product, quantity }) => {
-                const lineTotal = (product.price ?? 0) * quantity;
+                const lineTotalLabel = formatCartItemSubtotal(product.price, quantity);
                 return (
                   <li key={product.id} className="flex gap-3.5 py-4">
                     <Link
@@ -141,7 +141,7 @@ export function CartDrawer() {
                         </div>
 
                         <span className="text-sm font-bold text-yellow tabular-nums">
-                          {formatNaira(lineTotal)}
+                          {lineTotalLabel}
                         </span>
                       </div>
                     </div>
@@ -157,7 +157,7 @@ export function CartDrawer() {
             <div className="flex items-center justify-between">
               <span className="text-sm text-white/75">Subtotal</span>
               <span className="font-heading text-xl font-bold text-yellow tabular-nums">
-                {formatNaira(cartTotal)}
+                {formatCartTotal(items, cartTotal)}
               </span>
             </div>
             <p className="text-xs text-white/60">
