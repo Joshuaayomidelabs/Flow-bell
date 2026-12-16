@@ -2,10 +2,9 @@ import { useState } from 'react';
 import { Zap } from 'lucide-react';
 
 const KNOWN_DIMENSIONS: Record<string, { width: number; height: number }> = {
-  '/products/triple-lens-camera.png': { width: 760, height: 618 },
-  '/products/xg-solar-lamp-200w.png': { width: 760, height: 733 },
-  '/products/rivo-power-bank-50k.png': { width: 461, height: 760 },
-  '/products/hd-solar-security-camera.png': { width: 679, height: 760 },
+  '/products/triple-lens-camera.webp': { width: 760, height: 618 },
+  '/products/rivo-power-bank-50k.webp': { width: 461, height: 760 },
+  '/products/hd-solar-security-camera.webp': { width: 679, height: 760 },
   '/placeholder-product.svg': { width: 400, height: 300 },
 };
 

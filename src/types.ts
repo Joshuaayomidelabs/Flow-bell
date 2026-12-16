@@ -19,6 +19,7 @@ export interface Product {
   image: string;
   inStock?: boolean;
   featured?: boolean;
+  hidden?: boolean;
   highlights?: string[];
   callouts?: HeroCallout[];
 }
