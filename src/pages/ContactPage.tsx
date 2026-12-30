@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ExternalLink, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { siteConfig } from '../config/siteConfig';
 import { buildWhatsAppUrl } from '../utils/format';
@@ -11,6 +11,10 @@ export function ContactPage() {
   const [senderName, setSenderName] = useState('');
   const [inquiry, setInquiry] = useState('');
   const [sentPreview, setSentPreview] = useState(false);
+
+  useEffect(() => {
+    document.title = 'Contact | Flowbell';
+  }, []);
 
   const hasEmail = Boolean(siteConfig.email.trim());
   const hasInstagram = Boolean(siteConfig.socials.instagram.trim());

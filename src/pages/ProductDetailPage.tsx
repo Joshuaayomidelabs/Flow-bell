@@ -34,6 +34,12 @@ export function ProductDetailPage() {
     setJustAdded(false);
   }, [id]);
 
+  useEffect(() => {
+    document.title = product
+      ? `${product.name} | Flowbell`
+      : 'Product Not Found | Flowbell';
+  }, [product]);
+
   const relatedProducts = useMemo(() => {
     if (!product) return [];
     return products

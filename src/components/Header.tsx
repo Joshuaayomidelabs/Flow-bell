@@ -9,9 +9,26 @@ export function Header() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [homeSunriseWhite, setHomeSunriseWhite] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
   const location = useLocation();
+
+  const isHome = location.pathname === '/';
+
+  useEffect(() => {
+    setHomeSunriseWhite(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!isHome) return;
+    const handleHeroTheme = (e: Event) => {
+      const customEvent = e as CustomEvent<{ isLight?: boolean }>;
+      setHomeSunriseWhite(Boolean(customEvent.detail?.isLight));
+    };
+    window.addEventListener('flowbell-hero-theme', handleHeroTheme);
+    return () => window.removeEventListener('flowbell-hero-theme', handleHeroTheme);
+  }, [isHome]);
 
   useEffect(() => {
     if (!searchOpen) return;
@@ -35,16 +52,28 @@ export function Header() {
     }
   };
 
+  const useDarkNightHeader = isHome && !homeSunriseWhite && !mobileMenuOpen;
+
   const navLinkClass = (isActive: boolean) =>
     `whitespace-nowrap shrink-0 inline-flex min-h-[44px] items-center px-1 text-sm transition-colors ${
-      isActive
-        ? 'font-bold text-black'
-        : 'font-medium text-grey hover:text-black'
+      useDarkNightHeader
+        ? isActive
+          ? 'font-bold text-white'
+          : 'font-medium text-white/80 hover:text-white'
+        : isActive
+          ? 'font-bold text-black'
+          : 'font-medium text-grey hover:text-black'
     }`;
+
+  const headerClass = isHome
+    ? useDarkNightHeader
+      ? 'fixed inset-x-0 top-0 z-40 border-b border-white/10 bg-gradient-to-b from-black/60 via-black/35 to-transparent text-white transition-colors duration-300'
+      : 'fixed inset-x-0 top-0 z-40 border-b border-black/10 bg-white text-black shadow-xs transition-colors duration-300'
+    : 'sticky top-0 z-40 border-b border-black/10 bg-white text-black';
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-black/10 bg-white text-black">
+      <header className={headerClass}>
         <div className="mx-auto flex h-16 md:h-[72px] max-w-7xl items-center justify-between gap-3 md:gap-8 px-4 sm:px-6">
           {/* Left: Uploaded Logo + Wordmark */}
           <Link
@@ -60,7 +89,11 @@ export function Header() {
               height={44}
               className="h-[44px] w-[44px] rounded-full object-cover"
             />
-            <span className="font-heading text-lg font-bold tracking-tight text-black">
+            <span
+              className={`font-heading text-lg font-bold tracking-tight transition-colors duration-300 ${
+                useDarkNightHeader ? 'text-white' : 'text-black'
+              }`}
+            >
               {siteConfig.brandName}
             </span>
           </Link>
@@ -93,7 +126,11 @@ export function Header() {
               type="button"
               onClick={() => setSearchOpen(true)}
               aria-label="Open product search"
-              className="flex h-11 w-11 items-center justify-center rounded-lg text-black transition-colors hover:bg-offwhite cursor-pointer"
+              className={`flex h-11 w-11 items-center justify-center rounded-lg transition-colors cursor-pointer ${
+                useDarkNightHeader
+                  ? 'text-white hover:bg-white/15'
+                  : 'text-black hover:bg-offwhite'
+              }`}
             >
               <Search className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
             </button>
@@ -102,7 +139,11 @@ export function Header() {
               type="button"
               onClick={openCart}
               aria-label={`Open shopping cart with ${cartCount} items`}
-              className="relative flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg px-2.5 text-black transition-colors hover:bg-offwhite cursor-pointer whitespace-nowrap"
+              className={`relative flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg px-2.5 transition-colors cursor-pointer whitespace-nowrap ${
+                useDarkNightHeader
+                  ? 'text-white hover:bg-white/15'
+                  : 'text-black hover:bg-offwhite'
+              }`}
             >
               <ShoppingBag className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
               <span className="inline-flex min-w-[20px] items-center justify-center rounded-full bg-yellow px-1.5 py-0.5 text-[11px] font-bold text-black tabular-nums">
@@ -115,7 +156,11 @@ export function Header() {
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-expanded={mobileMenuOpen}
               aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
-              className="flex md:hidden h-11 w-11 items-center justify-center rounded-lg border border-black/15 bg-white text-black hover:bg-offwhite cursor-pointer"
+              className={`flex md:hidden h-11 w-11 items-center justify-center rounded-lg border transition-colors cursor-pointer ${
+                useDarkNightHeader
+                  ? 'border-white/25 bg-black/35 text-white hover:bg-white/15'
+                  : 'border-black/15 bg-white text-black hover:bg-offwhite'
+              }`}
             >
               {mobileMenuOpen ? (
                 <X className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
@@ -128,7 +173,7 @@ export function Header() {
 
         {/* Mobile Dropdown Menu */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-black/10 bg-white px-4 py-2">
+          <div className="md:hidden border-t border-black/10 bg-white px-4 py-2 text-black">
             <nav aria-label="Mobile navigation" className="flex flex-col divide-y divide-black/10">
               <Link
                 to="/"

@@ -16,6 +16,13 @@ export function ShopPage() {
   const sortBy = (searchParams.get('sort') as SortOption) || 'featured';
 
   useEffect(() => {
+    document.title =
+      activeCategory !== 'All'
+        ? `${activeCategory} | Flowbell`
+        : 'Shop | Flowbell';
+  }, [activeCategory]);
+
+  useEffect(() => {
     if (!filterDrawerOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setFilterDrawerOpen(false);

@@ -53,3 +53,16 @@
     scroll-behavior: auto;
   }
 }
+
+.home-theme {
+  font-family: "Figtree", var(--font-body);
+}
+
+.home-theme h1,
+.home-theme h2,
+.home-theme h3,
+.home-theme h4,
+.home-theme .font-home-display {
+  font-family: "Bricolage Grotesque", var(--font-heading);
+}
+

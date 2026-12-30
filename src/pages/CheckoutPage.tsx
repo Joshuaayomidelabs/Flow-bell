@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Check,
@@ -20,6 +20,10 @@ import {
 
 export function CheckoutPage() {
   const { items, cartTotal, updateQuantity, removeFromCart, clearCart } = useCart();
+
+  useEffect(() => {
+    document.title = 'Cart | Flowbell';
+  }, []);
 
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');

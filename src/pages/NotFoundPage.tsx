@@ -1,7 +1,12 @@
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ShoppingBag } from 'lucide-react';
 
 export function NotFoundPage() {
+  useEffect(() => {
+    document.title = 'Page Not Found | Flowbell';
+  }, []);
+
   return (
     <div className="bg-offwhite text-black">
       <div className="mx-auto flex max-w-2xl flex-col items-center justify-center px-4 py-20 text-center sm:px-6 sm:py-28">

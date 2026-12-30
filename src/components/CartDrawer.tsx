@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import { useCart } from '../context/CartContext';
@@ -16,6 +16,22 @@ export function CartDrawer() {
     removeFromCart,
     clearCart,
   } = useCart();
+  const prevTitleRef = useRef<string | null>(null);
+  const openedPathRef = useRef<string>('');
+
+  useEffect(() => {
+    if (!isCartOpen) return;
+    prevTitleRef.current = document.title;
+    openedPathRef.current = window.location.pathname + window.location.search;
+    document.title = 'Cart | Flowbell';
+    return () => {
+      const currentRoute = window.location.pathname + window.location.search;
+      if (prevTitleRef.current && currentRoute === openedPathRef.current) {
+        document.title = prevTitleRef.current;
+      }
+      prevTitleRef.current = null;
+    };
+  }, [isCartOpen]);
 
   useEffect(() => {
     if (!isCartOpen) return;
